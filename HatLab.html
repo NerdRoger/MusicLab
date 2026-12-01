@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Hi-Hat Lab</title>
+  <title>Hat Lab</title>
   <style>
     :root {
       font-family: "Segoe UI", system-ui, sans-serif;
@@ -162,7 +162,7 @@
 <body>
   <main>
     <header>
-      <h1>Hi-Hat<span> Lab</span></h1>
+      <h1>Hat<span> Lab</span></h1>
       <p class="status" id="status" role="status">Audio ready on trigger</p>
     </header>
     <section class="card" aria-labelledby="transport-title">
@@ -197,8 +197,8 @@
           </div>
           <div class="row"><label for="tempo">Tempo</label><output id="tempo-value" for="tempo">120 BPM</output></div>
           <input class="slider" type="range" id="tempo" min="40" max="220" value="120">
-          <div class="row"><label for="output-gain">Output gain</label><output id="output-gain-value" for="output-gain">-7 dB</output></div>
-          <input class="slider" type="range" id="output-gain" min="-30" max="0" step="0.1" value="-7">
+          <div class="row"><label for="output-gain">Output gain</label><output id="output-gain-value" for="output-gain">+2.9 dB</output></div>
+          <input class="slider" type="range" id="output-gain" min="-30" max="2.9" step="0.1" value="2.9">
         </div>
       </div>
     </section>
@@ -633,10 +633,10 @@
     const hatDamping = { closed: 70, open: 20 };
     const hatControls = {
       closed: [
-        control("decay", "Closed decay", 12, 220, 1, " ms", 75, "Time for the main closed envelope to fall by 40 dB."),
+        control("decay", "Closed decay", 12, 220, 1, " ms", 115, "Time for the main closed envelope to fall by 40 dB."),
       ],
       open: [
-        control("decay", "Open decay", 60, 1500, 1, " ms", 650, "Time for the main open envelope to fall by 40 dB."),
+        control("decay", "Open decay", 60, 1500, 1, " ms", 500, "Time for the main open envelope to fall by 40 dB."),
       ],
     };
 
@@ -756,19 +756,21 @@
 
     const $ = id => document.getElementById(id);
     const defaults = controls => Object.fromEntries(controls.map(spec => [spec.key, spec.initial]));
-    const defaultMasterGainDb = -7;
-    const validGain = value => Number.isFinite(value) && value >= -30 && value <= 0;
+    const outputGain = $("output-gain");
+    const defaultMasterGainDb = Number(outputGain.defaultValue);
+    const validGain = value => Number.isFinite(value) && value >= Number(outputGain.min) && value <= Number(outputGain.max);
     const storageKey = "hi-hat-lab-v1";
     const maxLayerLevel = 100;
-    const createLayer = (id, model) => ({
-      id, model, level: maxLayerLevel, muted: false, solo: false, settings: defaults(engines[model].controls),
+    const createLayer = (id, model, level = maxLayerLevel, patch = {}) => ({
+      id, model, level, muted: false, solo: false, settings: { ...defaults(engines[model].controls), ...patch },
     });
     let layers = [
-      { ...createLayer(1, "metal"), level: 80 },
-      { ...createLayer(2, "white"), level: 45 },
+      createLayer(1, "fm", 41, { tune: 1950, ratio: 0.89, fmDepth: 4.45, fmDecay: 282, brightness: 7750, tail: 126 }),
+      createLayer(2, "fm", 32, { tune: 1720, ratio: 2.44, fmDepth: 4.6, fmDecay: 123, brightness: 6550, tail: 89 }),
+      createLayer(3, "violet", 28, { brightness: 6660, focus: 3.5, tail: 99 }),
     ];
     let selectedId = 1;
-    let nextLayerId = 3;
+    let nextLayerId = layers.length + 1;
     let selectedHat = "closed";
     const shapes = { closed: defaults(hatControls.closed), open: defaults(hatControls.open) };
 
@@ -1538,14 +1540,20 @@
       $("tempo-value").textContent = tempo + " BPM";
     });
     $("tempo").addEventListener("change", save);
-    $("output-gain").value = masterGainDb;
-    $("output-gain-value").textContent = masterGainDb + " dB";
-    $("output-gain").addEventListener("input", event => {
+    function showOutputGain() {
+      const value = (masterGainDb > 0 ? "+" : "") + masterGainDb + " dB";
+      $("output-gain-value").textContent = value;
+      outputGain.setAttribute("aria-valuetext", value);
+    }
+
+    outputGain.value = masterGainDb;
+    showOutputGain();
+    outputGain.addEventListener("input", event => {
       masterGainDb = Number(event.target.value);
-      $("output-gain-value").textContent = masterGainDb + " dB";
+      showOutputGain();
       invalidateMix();
     });
-    $("output-gain").addEventListener("change", save);
+    outputGain.addEventListener("change", save);
     for (const hat of Object.keys(shapes)) {
       renderControls($("shape-" + hat), hatControls[hat], shapes[hat], hat, () => invalidateHat(hat));
       $("view-" + hat).addEventListener("click", () => selectHat(hat));

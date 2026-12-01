@@ -176,8 +176,8 @@
           <button type="button" id="loop" aria-pressed="false">Start loop</button>
           <div class="row"><label for="tempo">Tempo</label><output id="tempo-value" for="tempo">120 BPM</output></div>
           <input class="slider" type="range" id="tempo" min="40" max="220" value="120">
-          <div class="row"><label for="output-gain">Output gain</label><output id="output-gain-value" for="output-gain">-7 dB</output></div>
-          <input class="slider" type="range" id="output-gain" min="-30" max="0" step="0.1" value="-7">
+          <div class="row"><label for="output-gain">Output gain</label><output id="output-gain-value" for="output-gain">-10.9 dB</output></div>
+          <input class="slider" type="range" id="output-gain" min="-30" max="0" step="0.1" value="-10.9">
           <div class="row"><label for="output-lowpass">Output low-pass</label><output id="output-lowpass-value" for="output-lowpass">Off</output></div>
           <input class="slider" type="range" id="output-lowpass" min="0" max="101" value="101" aria-valuetext="Off">
         </div>
@@ -188,7 +188,7 @@
         <div class="row stack-head">
           <h2 id="stack-title">Layers</h2>
           <div class="stack-actions">
-            <button type="button" id="feeling-lucky">Feeling Lucky</button>
+            <button type="button" id="feeling-lucky" title="Replace the layer stack and audition it when the loop is stopped">Feeling Lucky</button>
             <button type="button" id="add-layer" aria-haspopup="dialog">Add layer</button>
           </div>
         </div>
@@ -845,18 +845,31 @@
 
     const $ = id => document.getElementById(id);
     const defaults = engine => Object.fromEntries(engine.controls.map(spec => [spec.key, spec.initial]));
-    const defaultMasterGainDb = -7;
+    const defaultMasterGainDb = -10.9;
     const validGain = value => Number.isFinite(value) && value >= -30 && value <= 0;
     const lowpassSlider = $("output-lowpass");
     const lowpassOff = Number(lowpassSlider.max);
     const storageKey = "kick-lab-cards-v1";
     const maxLayerLevel = 100;
-    const createLayer = (id, model) => ({
-      id, model, level: maxLayerLevel, muted: false, solo: false, settings: defaults(engines[model]),
+    const createLayer = (id, model, level = maxLayerLevel, patch = {}) => ({
+      id, model, level, muted: false, solo: false, settings: { ...defaults(engines[model]), ...patch },
     });
-    let layers = [createLayer(1, "sweep")];
-    let selectedId = 1;
-    let nextLayerId = 2;
+    let layers = [
+      createLayer(1109, "resonator", 77, {
+        tune: 63.9, decay: 958, sweep: 18, sweepTime: 167, drift: 4,
+        impact: 93, exciterWidth: 1.8, tone: 3770, drive: 2,
+      }),
+      createLayer(1110, "sync", 89, {
+        tune: 89.3, decay: 148, sweep: 40, sweepTime: 52,
+        syncBend: 11.8, syncDecay: 418, tailRatio: 1.35, drive: 8.2,
+      }),
+      createLayer(1111, "sync", 65, {
+        tune: 76.4, decay: 776, sweep: 7, sweepTime: 37,
+        syncBend: 4, syncDecay: 459, tailRatio: 3.75, drive: 23.6,
+      }),
+    ];
+    let selectedId = 1111;
+    let nextLayerId = 1112;
     let tempo = 120;
     let masterGainDb = defaultMasterGainDb;
     let lowpassStep = lowpassOff;
@@ -1185,7 +1198,10 @@
       });
       $("model-choices").append(choice);
     }
-    $("feeling-lucky").addEventListener("click", generateRandomLayers);
+    $("feeling-lucky").addEventListener("click", () => {
+      generateRandomLayers();
+      if (loopTimer === null) void trigger();
+    });
     $("add-layer").addEventListener("click", () => modelDialog.showModal());
     $("model-cancel").addEventListener("click", () => modelDialog.close());
 

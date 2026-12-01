@@ -751,12 +751,23 @@
     const storageKey = "snare-lab-cards-v1";
     const storageVersion = 3;
     const maxLayerLevel = 100;
-    const createLayer = (id, model) => ({
-      id, model, level: maxLayerLevel, muted: false, solo: false, settings: defaults(engines[model]),
+    const createLayer = (id, model, level = maxLayerLevel, patch = {}) => ({
+      id, model, level, muted: false, solo: false, settings: { ...defaults(engines[model]), ...patch },
     });
-    let layers = [createLayer(1, "modalBody"), { ...createLayer(2, "wires"), level: 75 }];
-    let selectedId = 1;
-    let nextLayerId = 3;
+    let layers = [
+      createLayer(75, "modalBody", 100, {
+        tune: 203, bodyHold: 6, bodyDecay: 105, resonance: 70, damping: 31, strikePosition: 41, drive: 3.7,
+      }),
+      createLayer(76, "sweepWires", 59, {
+        wireTone: 2590, wireDecay: 170, wireDelay: 5.8, wireAttack: 13.2, focus: 0.8, grain: 64, drive: 1.4,
+      }),
+      createLayer(77, "rim", 41, {
+        rimPitch: 1423, bodyDecay: 28, contour: 35, rimBend: 59, snapLevel: 52,
+        clickTone: 7570, clickFocus: 0, clickDecay: 25, clickLevel: 81, drive: 2,
+      }),
+    ];
+    let selectedId = 76;
+    let nextLayerId = 78;
     let tempo = 120;
     let masterGainDb = defaultMasterGainDb;
 
