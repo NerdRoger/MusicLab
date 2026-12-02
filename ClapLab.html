@@ -501,13 +501,31 @@
     const validGain = value => Number.isFinite(value) && value >= -30 && value <= 0;
     const storageKey = "clap-lab-cards-v1";
     const maxLayerLevel = 100;
-    const createLayer = (id, model) => ({
-      id, model, level: engines[model].defaultLevel ?? maxLayerLevel,
-      muted: false, solo: false, settings: defaults(engines[model]),
+    const createLayer = (id, model, level = engines[model].defaultLevel ?? maxLayerLevel, patch = {}) => ({
+      id, model, level, muted: false, solo: false, settings: { ...defaults(engines[model]), ...patch },
     });
-    let layers = [createLayer(1, "analog")];
-    let selectedId = 1;
-    let nextLayerId = 2;
+    let layers = [
+      createLayer(52, "analog", 57, {
+        bursts: 2, spacing: 12, burstBalance: -3, burstDecay: 28.3, tone: 870,
+        focus: 1.1, tailLevel: 22, tailDecay: 197, drive: 2.1,
+      }),
+      createLayer(53, "machine909", 92, {
+        noiseClock: 29000, spacing: 11.6, burstBalance: -11, snapDecay: 26.5, snapTone: 1570,
+        tailTone: 840, tailLevel: 30, tailDecay: 123, drive: 4.8,
+      }),
+      createLayer(54, "analog", 95, {
+        bursts: 4, spacing: 8.2, burstBalance: 25, burstDecay: 33.9, tone: 1010,
+        focus: 1.45, tailLevel: 37, tailDecay: 332, drive: 5.3,
+      }),
+      createLayer(55, "analog", 59, {
+        bursts: 3, spacing: 12.5, burstBalance: 2, burstDecay: 29.1, tone: 1030,
+        focus: 1.6, tailLevel: 38, tailDecay: 350, drive: 2.7,
+      }),
+      createLayer(56, "reflection", 36, { delay: 79, brightness: 740, attack: 6.9, decay: 34, drive: 5.1 }),
+      createLayer(57, "reflection", 12, { delay: 88, brightness: 980, attack: 8.2, decay: 35, drive: 4.3 }),
+    ];
+    let selectedId = 52;
+    let nextLayerId = 58;
     let tempo = 120;
     let masterGainDb = defaultMasterGainDb;
 
@@ -519,6 +537,7 @@
         const ids = new Set();
         let renamedReflection = false;
         layers = [];
+        nextLayerId = 2;
         for (const item of saved.layers) {
           // Browser storage compatibility for Reflection's original model and parameter keys.
           const legacyReflection = item?.model === "brushFlick";
