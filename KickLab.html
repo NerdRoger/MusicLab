@@ -1170,6 +1170,7 @@
         layer.level = Math.floor(Math.random() * (maxLayerLevel + 1));
         return layer;
       });
+      layers.sort((a, b) => b.level - a.level);
       selectedId = layers[0].id;
       renderedLayers.clear();
       invalidateMix();
