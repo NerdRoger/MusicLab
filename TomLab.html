@@ -182,8 +182,8 @@
           </div>
           <div class="row"><label for="tempo">Tempo</label><output id="tempo-value" for="tempo">120 BPM</output></div>
           <input class="slider" type="range" id="tempo" min="40" max="220" value="120">
-          <div class="row"><label for="output-gain">Output gain</label><output id="output-gain-value" for="output-gain">-10.9 dB</output></div>
-          <input class="slider" type="range" id="output-gain" min="-30" max="0" step="0.1" value="-10.9">
+          <div class="row"><label for="output-gain">Output gain</label><output id="output-gain-value" for="output-gain">-4.1 dB</output></div>
+          <input class="slider" type="range" id="output-gain" min="-30" max="0" step="0.1" value="-4.1">
           <div class="row"><label for="output-lowpass">Output low-pass</label><output id="output-lowpass-value" for="output-lowpass">Off</output></div>
           <input class="slider" type="range" id="output-lowpass" min="0" max="101" value="101" aria-valuetext="Off">
         </div>
@@ -857,7 +857,7 @@
 
     const $ = id => document.getElementById(id);
     const defaults = engine => Object.fromEntries(engine.controls.map(spec => [spec.key, spec.initial]));
-    const defaultMasterGainDb = -10.9;
+    const defaultMasterGainDb = -4.1;
     const validGain = value => Number.isFinite(value) && value >= -30 && value <= 0;
     const lowpassSlider = $("output-lowpass");
     const lowpassOff = Number(lowpassSlider.max);
@@ -885,11 +885,17 @@
       id, model, level, muted: false, solo: false, settings: { ...defaults(engines[model]), ...patch },
     });
     let layers = [
-      createLayer(1, "twoHead", 88),
-      createLayer(2, "modal", 24, { resonance: 70, damping: 48, stick: 0 }),
+      createLayer(121, "fold", 95, {
+        tune: 147.9, decay: 1016, sweep: 4, sweepTime: 12, folds: 0.1, foldDecay: 59,
+        foldOffset: -40, cleanSub: 14, drive: 3.4,
+      }),
+      createLayer(120, "modal", 74, {
+        tune: 152.3, decay: 263, resonance: 2, damping: 32, strikePosition: 65, stick: 36,
+        hardness: 100, drive: 2.6,
+      }),
     ];
-    let selectedId = 1;
-    let nextLayerId = 3;
+    let selectedId = 121;
+    let nextLayerId = 122;
     let tempo = 120;
     let tuningOffset = 0;
     let masterGainDb = defaultMasterGainDb;
